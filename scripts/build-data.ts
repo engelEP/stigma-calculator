@@ -85,6 +85,10 @@ const RAW_STATS: Readonly<Record<string, StatId>> = {
   cost_energy: 'energyCost',
 }
 
+/** The game stores these in points: 29 is 29%, unlike the rest, where it would be 0.29. */
+const STATS_IN_POINTS: ReadonlySet<StatId> = new Set<StatId>(['critDamage'])
+const POINTS_PER_UNIT = 100
+
 /** The value shown to the player, when present, replaces the internal one. */
 const DISPLAYED_DAMAGE = { ratio: 'show_skill_coe', flat: 'show_skill_extra' }
 /** Main damage only when there is no other; otherwise it is a partial value. */
@@ -132,7 +136,8 @@ function toStats(levels: readonly RawLevel[], path: string): Record<string, numb
     if (IGNORED_STATS.has(key)) continue
     const stat = RAW_STATS[key]
     if (!stat) throw new Error(`${path}: unknown raw stat ${key}. Add it to RAW_STATS.`)
-    const values = levels.map((level) => Number((level[key] ?? 0).toFixed(DECIMALS)))
+    const divisor = STATS_IN_POINTS.has(stat) ? POINTS_PER_UNIT : 1
+    const values = levels.map((level) => Number(((level[key] ?? 0) / divisor).toFixed(DECIMALS)))
     if (values.every((value) => value === 0)) continue
     if (stats[stat]) throw new Error(`${path}: two raw stats map to ${stat}`)
     stats[stat] = values
