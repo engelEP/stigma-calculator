@@ -1,5 +1,7 @@
 # Stigma Calculator
 
+**[Open the calculator](https://engelep.github.io/stigma-calculator/)**
+
 Compares the Stigma Ultimates of _Tales of Wind: Radiant Rebirth_ at your levels and tells you:
 
 - which one deals more damage right now,
@@ -27,6 +29,10 @@ pnpm dev
 | `pnpm build`  | Static site in `dist/`, ready for any static hosting        |
 
 Installing the dependencies enables a `pre-push` hook that runs `./check.sh` and stops the push if something fails.
+
+## Publishing
+
+Changes reach `main` through pull requests. [The workflow](.github/workflows/pages.yml) runs `./check.sh` on each one and, once it is merged, builds `main` and publishes it on GitHub Pages.
 
 ## Contents
 
