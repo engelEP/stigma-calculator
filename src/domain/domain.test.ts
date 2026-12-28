@@ -13,6 +13,7 @@ import {
   GoalStatus,
 } from './recommendation.ts'
 import type { Stigma } from './stigma.ts'
+import { STAT_IDS, STAT_UNITS, StatUnit } from './stats.ts'
 import { getStat } from './stigma.ts'
 
 const ATTACK = 100_000
@@ -222,5 +223,23 @@ describe('upgrade options', () => {
     })
     const option = getUpgradeOptions(GAME_DATA, profile).find(({ stigma }) => stigma === weak)
     expect(option?.withoutLoss).toEqual({ status: GoalStatus.Unreachable })
+  })
+})
+
+describe('game data', () => {
+  it('has the critical damage that the game describes', () => {
+    expect(getStat(find('berserker', 6), 'critDamage', 50)).toBe(0.29)
+  })
+
+  it('has no percentage in points where a ratio is expected', () => {
+    // Damage and healing are the only ones that reach thousands of percent.
+    const unlimited = /Ratio$/
+    const highest = 3
+    for (const stat of STAT_IDS) {
+      if (STAT_UNITS[stat] !== StatUnit.Ratio || unlimited.test(stat)) continue
+      for (const stigma of GAME_DATA.stigmas) {
+        expect(getStat(stigma, stat, stigma.maxLevel), stat).toBeLessThan(highest)
+      }
+    }
   })
 })
