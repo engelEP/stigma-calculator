@@ -1,0 +1,251 @@
+import type { Messages } from './en.ts'
+
+/** Spanish texts. Names of classes and ultimates stay as in the game. */
+export const es: Messages = {
+  app: {
+    title: 'Calculadora de stigmas',
+    subtitle: 'Descubre qué Stigma Ultimate usar y cuál te conviene subir.',
+    language: 'Idioma',
+    dataDate: (date) => `Datos del juego del ${date}. Proyecto de fans, no oficial.`,
+    errorTitle: 'Algo salió mal',
+    errorHint: 'Es posible que tus niveles guardados estén dañados. Borrarlos suele solucionarlo.',
+    reset: 'Borrar y recargar',
+  },
+  help: { about: (subject) => `Explicación: ${subject}` },
+  number: {
+    outOfRange: (min, max) => `Escribe un número entero de ${min} a ${max}.`,
+    percentUnit: '%',
+  },
+  profile: {
+    title: 'Tu personaje',
+    basics: 'Clase y ataque',
+    career: 'Clase',
+    attack: 'Ataque',
+    levels: 'Tus ultimates',
+    levelsHint:
+      'Escribe el nivel que aparece en el juego, con el bono incluido. Por ejemplo, si ves 45 +1, escribe 46. Déjalo en 0 si no tienes esa ultimate.',
+    tier: (tier) => `Grupo ${tier}`,
+    pvpName: (name) => `${name} (PvP)`,
+    equipped: '¿Cuál usas ahora?',
+    advanced: 'Mejorar la estimación (opcional)',
+    advancedHint:
+      'Solo influye cuando una ultimate pega más fuerte y la otra da más bono. Si no estás seguro de estos valores, déjalos como están.',
+    share: '¿Qué parte de tu daño hace tu ultimate?',
+    shareHint:
+      'La parte del daño total a un jefe que hace la propia ultimate. Por ejemplo, 3 M de 10 M es el 30%. El resto viene de tus otras habilidades y ataques normales.',
+    gearBonus: 'Tu bono permanente de daño a monstruos',
+    gearBonusHint:
+      'El que te dan el equipo, las mascotas, los títulos, etc., sin contar la ultimate. Cuanto más tengas, menos aporta el bono de la ultimate. Escribe 0 si no tienes.',
+  },
+  recommendation: {
+    title: 'Cuál usar ahora',
+    empty: 'Escribe el nivel de al menos una ultimate de PvE para ver una recomendación.',
+    keep: (name) => `Sigue con ${name}`,
+    switchTo: (name) => `Cambia a ${name}`,
+    gain: (gain) => `Aproximadamente un ${gain} respecto a la que usas ahora.`,
+    onlyOne: 'No tienes otra ultimate que se pueda comparar con ella.',
+    best: 'Es la mejor de las que tienes.',
+    ranking: 'Tus ultimates, de mejor a peor',
+    name: 'Ultimate',
+    level: 'Nivel',
+    difference: { damage: 'Daño total', healing: 'Curación', none: 'Bono' },
+    strongerHitOnly: (name, loss) =>
+      `${name} pega más fuerte, pero en total harías aproximadamente un ${loss} menos de daño, porque su bono para tus otros ataques es menor.`,
+    equipped: 'En uso',
+    excluded: (names) => `No se incluyen porque su efecto se mide de otra forma: ${names}.`,
+  },
+  assumptions: {
+    damage:
+      'Es una estimación contra un solo monstruo mientras dura el bono. No tiene en cuenta los críticos, la defensa ni los golpes que fallan.',
+    healing:
+      'Están ordenadas solo por la curación de cada uso. No se tienen en cuenta los bonos para el grupo.',
+    none: 'Estas ultimates no hacen daño por sí mismas. Están ordenadas solo por su bono contra monstruos.',
+  },
+  upgrade: {
+    title: 'Qué subir de nivel',
+    description: (name, level) =>
+      `Descubre cuándo supera cada ultimate a tu ${name} Nv.\u00a0${level}.`,
+    empty: 'Escribe el nivel de tus ultimates para ver cuál te conviene subir.',
+    none: 'Ninguna otra ultimate puede superarla, ni siquiera en su nivel máximo.',
+    useless: (names) => `Estas nunca la superan, ni siquiera en su nivel máximo: ${names}.`,
+    now: (level) => `Ahora Nv.\u00a0${level}`,
+    notOwned: 'No la tienes',
+    name: 'Ultimate',
+    goals: {
+      damage: [
+        {
+          id: 'power',
+          title: '¿Pega más fuerte?',
+          note: 'sin contar su bono',
+          help: 'Indica si la propia ultimate hace más daño que la tuya o desde qué nivel lo hará.\n\nNo cuenta el bono de daño que da a tus otros ataques. Por eso, «Sí» no significa que hagas más daño en total: para saberlo, mira «¿Más daño total?».\n\nEjemplo: la tuya pega 10,7 M y esta 13,6 M, pero la tuya te da más bono.',
+        },
+        {
+          id: 'overall',
+          title: '¿Más daño total?',
+          note: 'estimado',
+          help: 'Indica si harías más daño en total al cambiar o desde qué nivel lo harías. Usa este dato para decidir.\n\nSuma el golpe de la ultimate y el daño de tus otros ataques, ambos con su bono.\n\nEs una estimación: depende de los valores opcionales del formulario.',
+        },
+        {
+          id: 'withoutLoss',
+          title: '¿Sin perder nada?',
+          note: 'golpe y bono',
+          help: 'Indica si esta ultimate iguala o supera a la tuya tanto en golpe como en bono de daño a monstruos, o desde qué nivel lo hará.\n\nDesde ese nivel conviene cambiar, juegues como juegues.\n\nEjemplo: si la tuya da +76%, esta también debe dar al menos +76%.',
+        },
+      ],
+      healing: [
+        {
+          id: 'power',
+          title: '¿Cura más?',
+          note: 'sin contar su bono',
+          help: 'Indica si esta ultimate cura más que la tuya o desde qué nivel lo hará.\n\nCuenta solo la curación, no el bono de daño.',
+        },
+        {
+          id: 'withoutLoss',
+          title: '¿Sin perder nada?',
+          note: 'curación y bono',
+          help: 'Indica si esta ultimate iguala o supera a la tuya tanto en curación como en bono de daño a monstruos, o desde qué nivel lo hará.\n\nDesde ese nivel no pierdes nada al cambiar.',
+        },
+      ],
+      none: [
+        {
+          id: 'withoutLoss',
+          title: '¿Más bono?',
+          note: 'contra monstruos',
+          help: 'Indica si esta ultimate da más bono de daño a monstruos que la tuya o desde qué nivel lo hará.\n\nEstas ultimates no hacen daño por sí mismas, así que solo se compara el bono.',
+        },
+      ],
+    },
+    experienceNote:
+      'La experiencia es aproximada: supone que tu nivel actual no incluye un bono +.',
+    yes: 'Sí',
+    no: 'No',
+    never: 'No, nunca',
+    goal: (level) => `Sí desde Nv.\u00a0${level}`,
+    experience: (amount) => `~${amount} EXP`,
+    needsBonus: 'Solo con bono +',
+  },
+  comparison: {
+    title: 'Comparar dos ultimates',
+    description:
+      'Prueba otros niveles para ver cómo cambian las diferencias. Los niveles de tu personaje no se modifican.',
+    current: 'Ultimate actual',
+    candidate: 'Ultimate nueva',
+    notOwned: 'Todavía no la tienes, así que empieza en el nivel 1.',
+    sameUltimate: 'Elige dos ultimates distintas para compararlas.',
+    stat: 'Estadística',
+    atLevel: (level) => `Nv.\u00a0${level}`,
+    difference: 'Diferencia',
+    power: { damage: 'Daño por uso', healing: 'Curación por uso', none: 'Potencia' },
+    powerPerEnergy: 'Por punto de energía',
+    notComparable:
+      'Su efecto se mide de otra forma, así que solo se comparan sus bonos y otras estadísticas.',
+  },
+  switchCondition: {
+    always: (name) =>
+      `${name} te conviene más, sin importar qué parte de tu daño haga tu ultimate.`,
+    never: (name) => `${name} no te conviene, sin importar qué parte de tu daño haga tu ultimate.`,
+    aboveShare: (name, share) =>
+      `${name} te conviene si tu ultimate actual hace más del ${share} de tu daño total.`,
+    belowShare: (name, share) =>
+      `${name} te conviene si tu ultimate actual hace menos del ${share} de tu daño total.`,
+  },
+  simulation: {
+    level: 'Nv.',
+    linked: 'Usar el mismo nivel en las dos',
+    reset: 'Volver a mis niveles',
+    title: (candidate, current) => `${candidate} comparada con ${current}`,
+    power: { damage: 'Daño del golpe', healing: 'Curación' },
+    overall: 'Daño total',
+    estimate: 'estimado',
+    change: (from, to) => `${from} → ${to}`,
+  },
+  chart: {
+    damage: {
+      title: 'Daño del golpe en cada nivel',
+      description: (current, candidate) =>
+        `Gráfico de líneas con el daño por uso de ${current} y ${candidate} en cada nivel.`,
+      crossover: (name, level, other, otherLevel) =>
+        `Desde Nv.\u00a0${level}, ${name} pega más fuerte que ${other} Nv.\u00a0${otherLevel}.`,
+      noCrossover: (name, other, otherLevel) =>
+        `${name} nunca pega más fuerte que ${other} Nv.\u00a0${otherLevel}.`,
+    },
+    healing: {
+      title: 'Curación en cada nivel',
+      description: (current, candidate) =>
+        `Gráfico de líneas con la curación por uso de ${current} y ${candidate} en cada nivel.`,
+      crossover: (name, level, other, otherLevel) =>
+        `Desde Nv.\u00a0${level}, ${name} cura más que ${other} Nv.\u00a0${otherLevel}.`,
+      noCrossover: (name, other, otherLevel) =>
+        `${name} nunca cura más que ${other} Nv.\u00a0${otherLevel}.`,
+    },
+  },
+  share: {
+    button: 'Compartir mis niveles',
+    copied: 'Enlace copiado.',
+    manual: 'Copia este enlace:',
+    linkLabel: 'Enlace a tus niveles',
+  },
+  delta: { better: 'mejor', worse: 'peor', equal: 'igual' },
+  stats: {
+    damageRatio: 'Daño (% de ataque)',
+    flatDamage: 'Daño fijo',
+    healingRatio: 'Curación (% de ataque)',
+    flatHealing: 'Curación fija',
+    genkiBombRatio: 'Genki Bomb (% de ataque)',
+    flatGenkiBomb: 'Genki Bomb (fijo)',
+    commandSummonRatio: 'Command Summon (% de ataque)',
+    flatCommandSummon: 'Command Summon (fijo)',
+    soulSealRatio: 'Soul Seal (% de ataque)',
+    flatSoulSeal: 'Soul Seal (fijo)',
+    monsterDamageBonus: 'Bono de daño a monstruos (incluye jefes)',
+    damageBonus: 'Bono de daño',
+    warmountDamageBonus: 'Daño con montura',
+    damageToWarmounts: 'Daño a Warmounts',
+    debuffedEnemyDamage: 'Daño a objetivos debilitados',
+    morphedEnemyDamage: 'Daño a enemigos transformados',
+    classDamageBonus: 'Daño a todas las clases',
+    pvpDamageBonus: 'Daño a jugadores',
+    stigmaSkillDamage: 'Daño de habilidades stigma a jugadores',
+    attackRatio: 'Ataque',
+    flatAttack: 'Ataque fijo',
+    monsterAttack: 'Ataque contra monstruos',
+    critDamage: 'Daño crítico',
+    accuracy: 'Precisión',
+    ignoreDefense: 'Defensa ignorada',
+    healingBonus: 'Bono de curación',
+    shieldRatio: 'Escudo (% de vida máx.)',
+    healthRestored: 'Vida recuperada',
+    defenseRatio: 'Defensa',
+    flatDefense: 'Defensa fija',
+    dodge: 'Esquiva',
+    movementSpeed: 'Velocidad de movimiento',
+    monsterDamageReduction: 'Menos daño de monstruos',
+    flatMonsterDamageReduction: 'Menos daño por golpe de monstruo',
+    finalDamageReduction: 'Reducción de daño final',
+    flatFinalDamageReduction: 'Reducción fija de daño final',
+    morphDamageReduction: 'Reducción de daño de transformación',
+    pvpDamageReduction: 'Menos daño de jugadores',
+    reflectReduction: 'Menos daño reflejado',
+    enemySkillVulnerability: 'Enemigo: daño de habilidad recibido',
+    enemyWarmountVulnerability: 'Enemigo: daño de Warmount recibido',
+    enemyDefenseReduction: 'Enemigo: menos defensa',
+    enemyAttackReduction: 'Enemigo: menos ataque',
+    enemyCritResistReduction: 'Enemigo: menos resistencia crítica',
+    enemyDebuffResistReduction: 'Enemigo: menos resistencia a debilitaciones',
+    enemyElementalResistReduction: 'Enemigo: menos resistencia elemental',
+    enemyDodgeReduction: 'Enemigo: menos esquiva',
+    enemyDodgeRecovery: 'Enemigo: esquiva recuperada por segundo',
+    enemyBlockReduction: 'Enemigo: menos bloqueo',
+    enemyBlockRecovery: 'Enemigo: bloqueo recuperado por segundo',
+    enemyReflectReduction: 'Enemigo: menos daño reflejado',
+    enemyHealingReduction: 'Enemigo: menos curación recibida',
+    enemyMaxHealthLoss: 'Enemigo: vida eliminada',
+    enemyShieldLoss: 'Enemigo: escudo eliminado',
+    enemySlow: 'Enemigo: menos velocidad',
+    manaRestored: 'MP recuperado',
+    maxMana: 'MP máximo',
+    initialEnergy: 'Energía inicial',
+    sharedInitialEnergy: 'Energía inicial compartida',
+    energyCost: 'Coste de energía',
+  },
+}
