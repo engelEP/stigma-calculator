@@ -49,6 +49,7 @@ stigma-calculator/
 │   ├── app/                   # App, layout, player profile state
 │   ├── config/                # constants.ts
 │   ├── domain/
+│   │   ├── assumptions.ts     # fixed values of the estimate
 │   │   ├── stats.ts           # every stat and its unit
 │   │   ├── stigma.ts          # types: Stigma, GameData, StigmaKind, PowerType
 │   │   ├── profile.ts         # what the player enters
@@ -92,8 +93,6 @@ interface Stigma {
 interface PlayerProfile {
   readonly career: string
   readonly attack: number
-  readonly gearMonsterBonus: number // as a ratio
-  readonly ultimateShare: number // part of the damage from the equipped ultimate
   readonly equippedId: number | null
   readonly levels: Readonly<Record<string, number>> // as shown in the game, by stigma id
 }
@@ -113,11 +112,11 @@ interface PlayerProfile {
 | Component                                            | Used by                                               |
 | ---------------------------------------------------- | ----------------------------------------------------- |
 | `Field` (label, help, error)                         | Every form control                                    |
-| `NumberField` (limits, unit, draft while typing)     | Attack, levels, estimate values                       |
+| `NumberField` (limits, draft while typing)           | Attack, levels                                        |
 | `Select`                                             | Class, ultimates to compare                           |
 | `Checkbox`, `Button` (main or text)                  | Comparison, share, error screen                       |
 | `SegmentedControl` (few exclusive options)           | Language                                              |
-| `FieldSection`, `Disclosure` (bordered groups)       | Profile form                                          |
+| `FieldSection` (bordered group)                      | Profile form                                          |
 | `IconLabel` (picture and name)                       | Every place that names an ultimate                    |
 | `HelpTip` (explanation on demand)                    | Table headers, through `help` in a `DataTable` column |
 | `Card`                                               | Every section                                         |

@@ -58,7 +58,7 @@ describe('App', () => {
     ).toBeTruthy()
   })
 
-  it('answers the reference case and reacts to the share of damage', async () => {
+  it('answers the reference case and says what it assumes', async () => {
     renderApp()
     await enterBerserker()
     const recommendation = getCard('Which one to use now')
@@ -74,9 +74,7 @@ describe('App', () => {
     ).toBeTruthy()
     expect(getCard('Compare two ultimates').getByText(/more than 44.6%/)).toBeTruthy()
 
-    await userEvent.click(screen.getByText('Improve the estimate (optional)'))
-    await replaceValue(screen.getByLabelText(/^How much of your damage/), '60')
-    expect(recommendation.getByText('Switch to Infernal Thunder Prison')).toBeTruthy()
+    expect(recommendation.getByText(/deals 30% of your damage .* bonus of \+50%/)).toBeTruthy()
   })
 
   it('explains each column of the upgrade plan on demand', async () => {

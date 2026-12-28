@@ -32,6 +32,11 @@ describe('profile codec', () => {
     expect(parseProfile(GAME_DATA, text)).toBeNull()
   })
 
+  it('keeps the levels of profiles saved with values that are no longer used', () => {
+    const text = JSON.stringify({ version: 3, ...profile, gearMonsterBonus: 2, ultimateShare: 0.9 })
+    expect(parseProfile(GAME_DATA, text)).toEqual(profile)
+  })
+
   it('drops ultimates that no longer exist', () => {
     const text = serializeProfile({ ...profile, levels: { [stigma.id]: 44, 1: 3 } })
     expect(parseProfile(GAME_DATA, text)).toEqual(profile)

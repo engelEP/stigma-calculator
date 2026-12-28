@@ -4,6 +4,7 @@ import type { Column } from '../../components/ui/DataTable.tsx'
 import { DataTable } from '../../components/ui/DataTable.tsx'
 import { DeltaValue } from '../../components/ui/DeltaValue.tsx'
 import { IconLabel } from '../../components/ui/IconLabel.tsx'
+import { ASSUMPTIONS } from '../../domain/assumptions.ts'
 import { getPower } from '../../domain/power.ts'
 import type { PlayerProfile } from '../../domain/profile.ts'
 import type { RankedStigma, Recommendation } from '../../domain/recommendation.ts'
@@ -105,7 +106,18 @@ function Result({ recommendation, profile }: ResultProps) {
           {texts.excluded(excluded.map(({ name }) => name).join(', '))}
         </p>
       )}
-      <Callout>{messages.assumptions[equipped.powerType]}</Callout>
+      <Callout>
+        {messages.assumptions[equipped.powerType]}
+        {equipped.powerType === PowerType.Damage && (
+          <>
+            {' '}
+            {texts.basis(
+              format.percent(ASSUMPTIONS.ultimateShare),
+              format.signedPercent(ASSUMPTIONS.gearMonsterBonus),
+            )}
+          </>
+        )}
+      </Callout>
     </>
   )
 }

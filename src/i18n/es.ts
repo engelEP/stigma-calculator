@@ -14,7 +14,6 @@ export const es: Messages = {
   help: { about: (subject) => `Explicación: ${subject}` },
   number: {
     outOfRange: (min, max) => `Escribe un número entero de ${min} a ${max}.`,
-    percentUnit: '%',
   },
   profile: {
     title: 'Tu personaje',
@@ -27,17 +26,10 @@ export const es: Messages = {
     tier: (tier) => `Grupo ${tier}`,
     pvpName: (name) => `${name} (PvP)`,
     equipped: '¿Cuál usas ahora?',
-    advanced: 'Mejorar la estimación (opcional)',
-    advancedHint:
-      'Solo influye cuando una ultimate pega más fuerte y la otra da más bono. Si no estás seguro de estos valores, déjalos como están.',
-    share: '¿Qué parte de tu daño hace tu ultimate?',
-    shareHint:
-      'La parte del daño total a un jefe que hace la propia ultimate. Por ejemplo, 3 M de 10 M es el 30%. El resto viene de tus otras habilidades y ataques normales.',
-    gearBonus: 'Tu bono permanente de daño a monstruos',
-    gearBonusHint:
-      'El que te dan el equipo, las mascotas, los títulos, etc., sin contar la ultimate. Cuanto más tengas, menos aporta el bono de la ultimate. Escribe 0 si no tienes.',
   },
   recommendation: {
+    basis: (share, bonus) =>
+      `Supone que tu ultimate hace el ${share} de tu daño y que tienes un bono permanente de ${bonus} contra monstruos.`,
     title: 'Cuál usar ahora',
     empty: 'Escribe el nivel de al menos una ultimate de PvE para ver una recomendación.',
     keep: (name) => `Sigue con ${name}`,
@@ -83,7 +75,7 @@ export const es: Messages = {
           id: 'overall',
           title: '¿Más daño total?',
           note: 'estimado',
-          help: 'Indica si harías más daño en total al cambiar o desde qué nivel lo harías. Usa este dato para decidir.\n\nSuma el golpe de la ultimate y el daño de tus otros ataques, ambos con su bono.\n\nEs una estimación: depende de los valores opcionales del formulario.',
+          help: 'Indica si harías más daño en total al cambiar o desde qué nivel lo harías. Usa este dato para decidir.\n\nSuma el golpe de la ultimate y el daño de tus otros ataques, ambos con su bono.\n\nEs una estimación: en «Cuál usar ahora» se explica qué supone.',
         },
         {
           id: 'withoutLoss',

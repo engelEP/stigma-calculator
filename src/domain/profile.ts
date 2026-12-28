@@ -5,10 +5,6 @@ import { StigmaKind } from './stigma.ts'
 export interface PlayerProfile {
   readonly career: string
   readonly attack: number
-  /** Bonus against monsters from gear and other sources. */
-  readonly gearMonsterBonus: number
-  /** Part of the total damage that comes from the equipped ultimate. */
-  readonly ultimateShare: number
   readonly equippedId: number | null
   /** Level shown in the game, with any bonus included, by stigma id. A missing one is not owned. */
   readonly levels: Readonly<Record<string, number>>

@@ -53,7 +53,7 @@ Critical hits, defense, movement and the extra damage from awakening skills at l
 
 ## Recommendation
 
-The player estimates which part of the damage comes from the equipped ultimate. That gives `rest`, and with it the `total` of every owned ultimate, which is used to rank them.
+The estimate assumes that the equipped ultimate deals 30% of the damage and that the player has a permanent bonus of +50% against monsters (`src/domain/assumptions.ts`). The page says so. The share gives `rest`, and with it the `total` of every owned ultimate, which is used to rank them.
 
 - Only ultimates measured in the same way as the equipped one are ranked: healing is not compared with damage, nor healing per orb with total healing.
 - Healing ultimates are ranked by healing per cast.
@@ -61,15 +61,15 @@ The player estimates which part of the damage comes from the equipped ultimate. 
 
 The upgrade plan looks for the first level that meets each of three goals:
 
-| Goal          | Text in the page   | Condition                                                                    | Needs the player's estimates |
-| ------------- | ------------------ | ---------------------------------------------------------------------------- | ---------------------------- |
-| `power`       | Hits harder?       | More power per cast                                                          | No                           |
-| `overall`     | More total damage? | Higher `total`                                                               | Yes                          |
-| `withoutLoss` | Lose nothing?      | Power and bonus against monsters both at least equal, and one of them higher | No                           |
+| Goal          | Text in the page   | Condition                                                                    | Needs the assumptions |
+| ------------- | ------------------ | ---------------------------------------------------------------------------- | --------------------- |
+| `power`       | Hits harder?       | More power per cast                                                          | No                    |
+| `overall`     | More total damage? | Higher `total`                                                               | Yes                   |
+| `withoutLoss` | Lose nothing?      | Power and bonus against monsters both at least equal, and one of them higher | No                    |
 
 When other levels are tried in the comparison, the damage of the other attacks stays as it is at the real levels of the player (`getOverallGain`).
 
-`power` and `withoutLoss` are exact comparisons of game data. Only `overall` depends on `gearMonsterBonus` and `ultimateShare`, so those fields are optional and hidden by default.
+`power` and `withoutLoss` are exact comparisons of game data. Only `overall` depends on the assumptions.
 
 ## Experience
 

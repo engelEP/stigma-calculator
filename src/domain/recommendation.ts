@@ -1,3 +1,5 @@
+import type { Assumptions } from './assumptions.ts'
+import { ASSUMPTIONS } from './assumptions.ts'
 import type { BreakEven, Contender } from './break-even.ts'
 import { getBreakEven, getRestFromShare, getTotalDamage } from './break-even.ts'
 import { getExperienceBetween } from './experience.ts'
@@ -52,19 +54,24 @@ export function getSwitchCondition(
   profile: PlayerProfile,
   current: StigmaAtLevel,
   candidate: StigmaAtLevel,
+  { gearMonsterBonus }: Assumptions = ASSUMPTIONS,
 ): BreakEven {
   return getBreakEven(
     getContender(current.stigma, current.level, profile.attack),
     getContender(candidate.stigma, candidate.level, profile.attack),
-    profile.gearMonsterBonus,
+    gearMonsterBonus,
   )
 }
 
 type Scorer = (stigma: Stigma, level: number) => number
 
 /** All the ultimates being compared share the power type of the equipped one. */
-function createScorer(profile: PlayerProfile, equipped: Stigma, equippedLevel: number): Scorer {
-  const { attack, gearMonsterBonus, ultimateShare } = profile
+function createScorer(
+  { attack }: PlayerProfile,
+  equipped: Stigma,
+  equippedLevel: number,
+  { gearMonsterBonus, ultimateShare }: Assumptions = ASSUMPTIONS,
+): Scorer {
   switch (equipped.powerType) {
     case PowerType.Healing:
       return (stigma, level) => getPower(stigma, level, attack)
@@ -80,12 +87,16 @@ function createScorer(profile: PlayerProfile, equipped: Stigma, equippedLevel: n
   }
 }
 
-export function getRecommendation(data: GameData, profile: PlayerProfile): Recommendation | null {
+export function getRecommendation(
+  data: GameData,
+  profile: PlayerProfile,
+  assumptions: Assumptions = ASSUMPTIONS,
+): Recommendation | null {
   const equipped = getEquipped(data, profile)
   if (!equipped) return null
 
   const levelOf = (stigma: Stigma) => getLevel(profile, stigma)
-  const score = createScorer(profile, equipped, levelOf(equipped))
+  const score = createScorer(profile, equipped, levelOf(equipped), assumptions)
   const equippedScore = score(equipped, levelOf(equipped))
   const owned = getOwnedPveStigmas(data, profile)
 
