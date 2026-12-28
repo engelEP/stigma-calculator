@@ -135,7 +135,7 @@ interface PlayerProfile {
 
 ## Error handling
 
-- Invalid input: message next to the field; the last valid result is not replaced by a wrong one.
+- Numbers above the maximum become the maximum while typing. Any other invalid input: message next to the field; the last valid result is not replaced by a wrong one.
 - Data file that fails validation: the build stops. It must never reach the user.
 - Unexpected render error: an error boundary with an option to reset the profile.
 

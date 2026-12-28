@@ -8,23 +8,26 @@ interface Options {
 }
 
 /**
- * Lets the user type freely. Only valid numbers are reported, and leaving the
- * field restores the last valid one.
+ * Lets the user type freely. A number above the maximum becomes the maximum.
+ * Any other invalid text is not reported, and leaving the field restores the
+ * last valid number.
  */
 export function useNumberDraft({ value, min, max, onChange }: Options) {
   const [draft, setDraft] = useState<string | null>(null)
 
-  const isValid = (text: string) => {
+  const parse = (text: string): number | null => {
     const number = Number(text)
-    return text.trim() !== '' && Number.isInteger(number) && number >= min && number <= max
+    if (text.trim() === '' || !Number.isInteger(number) || number < min) return null
+    return Math.min(number, max)
   }
 
   return {
     text: draft ?? String(value),
-    hasError: draft !== null && !isValid(draft),
+    hasError: draft !== null && parse(draft) === null,
     change: (text: string) => {
-      setDraft(text)
-      if (isValid(text)) onChange(Number(text))
+      const number = parse(text)
+      setDraft(number !== null && Number(text) > max ? String(max) : text)
+      if (number !== null) onChange(number)
     },
     finish: () => {
       setDraft(null)
