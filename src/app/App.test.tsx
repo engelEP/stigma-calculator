@@ -136,7 +136,7 @@ describe('App', () => {
     expect(screen.getByText('Keep using Molten Demon Zone')).toBeTruthy()
   })
 
-  it('turns numbers above the maximum into the maximum of each ultimate', async () => {
+  it('turns numbers out of range into the closest limit', async () => {
     renderApp()
     await enterBerserker()
     await fillLevel('Infernal Thunder Prison', '46')
@@ -145,6 +145,8 @@ describe('App', () => {
     const molten = screen.getByRole<HTMLInputElement>('textbox', { name: 'Molten Demon Zone' })
     await replaceValue(molten, '600')
     expect(molten.value).toBe('45')
+    await replaceValue(molten, '-1')
+    expect(molten.value).toBe('0')
     expect(screen.queryByRole('alert')).toBeNull()
 
     const card = getCard('Compare two ultimates')
@@ -153,6 +155,12 @@ describe('App', () => {
     })
     await replaceValue(tried, '600')
     expect(tried.value).toBe('50')
+    await replaceValue(tried, '-1')
+    expect(tried.value).toBe('1')
+    // Every key counts: -5 is already the minimum, and the 0 must not turn it into 10.
+    await replaceValue(tried, '-50')
+    expect(tried.value).toBe('1')
+    await replaceValue(tried, '50')
     expect(
       card.getByRole<HTMLInputElement>('slider', { name: 'Infernal Thunder Prison' }).value,
     ).toBe('50')
