@@ -124,7 +124,7 @@ describe('App', () => {
   it('explains invalid numbers and keeps the last valid one', async () => {
     renderApp()
     await enterBerserker()
-    await fillLevel('Infernal Thunder Prison', '99')
+    await fillLevel('Infernal Thunder Prison', '-')
     expect(screen.getByRole('alert').textContent).toBe('Enter a whole number from 0 to 50.')
     await userEvent.tab()
     expect(screen.queryByRole('alert')).toBeNull()
@@ -138,14 +138,26 @@ describe('App', () => {
     expect(screen.getByText('Keep using Molten Demon Zone')).toBeTruthy()
   })
 
-  it('accepts the total level up to the maximum of each ultimate', async () => {
+  it('turns numbers above the maximum into the maximum of each ultimate', async () => {
     renderApp()
     await enterBerserker()
     await fillLevel('Infernal Thunder Prison', '46')
-    expect(screen.queryByRole('alert')).toBeNull()
     expect(getCard('Which one to use now').getByText(/^Switch to Infernal/)).toBeTruthy()
-    await fillLevel('Molten Demon Zone', '46')
-    expect(screen.getByRole('alert').textContent).toBe('Enter a whole number from 0 to 45.')
+
+    const molten = screen.getByRole<HTMLInputElement>('textbox', { name: 'Molten Demon Zone' })
+    await replaceValue(molten, '600')
+    expect(molten.value).toBe('45')
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    const card = getCard('Compare two ultimates')
+    const tried = card.getByRole<HTMLInputElement>('textbox', {
+      name: 'Infernal Thunder Prison Lv.',
+    })
+    await replaceValue(tried, '600')
+    expect(tried.value).toBe('50')
+    expect(
+      card.getByRole<HTMLInputElement>('slider', { name: 'Infernal Thunder Prison' }).value,
+    ).toBe('50')
   })
 
   it.each([
