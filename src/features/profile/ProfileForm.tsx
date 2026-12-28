@@ -6,9 +6,7 @@ import { ATTACK_LIMITS } from '../../config/constants.ts'
 import type { PlayerProfile } from '../../domain/profile.ts'
 import { getEquipped, getOwnedPveStigmas } from '../../domain/profile.ts'
 import type { GameData } from '../../domain/stigma.ts'
-import { PowerType } from '../../domain/stigma.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
-import { EstimateFields } from './EstimateFields.tsx'
 import { LevelFields } from './LevelFields.tsx'
 
 interface Props {
@@ -53,9 +51,6 @@ export function ProfileForm({ data, profile, onChange }: Props) {
             onChange({ equippedId: Number(id) })
           }}
         />
-      )}
-      {equipped?.powerType === PowerType.Damage && (
-        <EstimateFields profile={profile} onChange={onChange} />
       )}
     </Card>
   )

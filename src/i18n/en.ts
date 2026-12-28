@@ -23,7 +23,6 @@ export const en = {
   help: { about: (subject: string) => `Explanation: ${subject}` },
   number: {
     outOfRange: (min: string, max: string) => `Enter a whole number from ${min} to ${max}.`,
-    percentUnit: '%',
   },
   profile: {
     title: 'Your character',
@@ -36,17 +35,10 @@ export const en = {
     tier: (tier: number) => `Tier ${tier}`,
     pvpName: (name: string) => `${name} (PvP)`,
     equipped: 'Which one are you using now?',
-    advanced: 'Improve the estimate (optional)',
-    advancedHint:
-      'This only matters when one ultimate hits harder and the other gives a bigger bonus. If you are not sure, leave these values as they are.',
-    share: 'How much of your damage comes from your ultimate?',
-    shareHint:
-      'The part of your total damage to a boss that the ultimate itself deals. For example, 3M out of 10M is 30%. The rest comes from your other skills and normal attacks.',
-    gearBonus: 'Your permanent damage bonus against monsters',
-    gearBonusHint:
-      'The bonus from gear, pets, titles and so on, without counting the ultimate. The more you have, the less the bonus of the ultimate adds. Enter 0 if you have none.',
   },
   recommendation: {
+    basis: (share: string, bonus: string) =>
+      `It assumes that your ultimate deals ${share} of your damage and that you have a permanent bonus of ${bonus} against monsters.`,
     title: 'Which one to use now',
     empty: 'Enter the level of at least one PvE ultimate to see a recommendation.',
     keep: (name: string) => `Keep using ${name}`,
@@ -96,7 +88,7 @@ export const en = {
           id: 'overall',
           title: 'More total damage?',
           note: 'estimate',
-          help: 'Whether switching gives you more damage in total, or from which level it will. Use this one to decide.\n\nIt adds up the hit of the ultimate and the damage of your other attacks, both with its bonus.\n\nIt is an estimate: it depends on the optional values in the form.',
+          help: 'Whether switching gives you more damage in total, or from which level it will. Use this one to decide.\n\nIt adds up the hit of the ultimate and the damage of your other attacks, both with its bonus.\n\nIt is an estimate: “Which one to use now” says what it assumes.',
         },
         {
           id: 'withoutLoss',

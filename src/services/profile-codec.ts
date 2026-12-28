@@ -1,12 +1,5 @@
 import type { Limits } from '../config/constants.ts'
-import {
-  ATTACK_LIMITS,
-  GEAR_BONUS_PERCENT_LIMITS,
-  PERCENT,
-  PROFILE_DEFAULTS,
-  PROFILE_VERSION,
-  ULTIMATE_SHARE_PERCENT_LIMITS,
-} from '../config/constants.ts'
+import { ATTACK_LIMITS, PROFILE_DEFAULTS, PROFILE_VERSION } from '../config/constants.ts'
 import type { PlayerProfile } from '../domain/profile.ts'
 import type { GameData } from '../domain/stigma.ts'
 import { asNumber, asRecord, asString } from '../lib/parse.ts'
@@ -36,18 +29,12 @@ export function parseProfile(data: GameData, text: string): PlayerProfile | null
     return {
       career,
       attack: asWithin(raw['attack'], ATTACK_LIMITS),
-      gearMonsterBonus: asWithin(raw['gearMonsterBonus'], toRatio(GEAR_BONUS_PERCENT_LIMITS)),
-      ultimateShare: asWithin(raw['ultimateShare'], toRatio(ULTIMATE_SHARE_PERCENT_LIMITS)),
       equippedId: raw['equippedId'] === null ? null : asNumber(raw['equippedId'], 'equippedId'),
       levels: asLevels(raw['levels'], maxLevels),
     }
   } catch {
     return null
   }
-}
-
-function toRatio({ min, max }: Limits): Limits {
-  return { min: min / PERCENT, max: max / PERCENT }
 }
 
 function asWithin(input: unknown, { min, max }: Limits): number {

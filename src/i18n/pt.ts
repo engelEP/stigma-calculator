@@ -14,7 +14,6 @@ export const pt: Messages = {
   help: { about: (subject) => `Explicação: ${subject}` },
   number: {
     outOfRange: (min, max) => `Digite um número inteiro de ${min} a ${max}.`,
-    percentUnit: '%',
   },
   profile: {
     title: 'Seu personagem',
@@ -27,17 +26,10 @@ export const pt: Messages = {
     tier: (tier) => `Grupo ${tier}`,
     pvpName: (name) => `${name} (PvP)`,
     equipped: 'Qual você usa agora?',
-    advanced: 'Melhorar a estimativa (opcional)',
-    advancedHint:
-      'Só faz diferença quando uma ultimate bate mais forte e a outra dá mais bônus. Se não tiver certeza desses valores, deixe como estão.',
-    share: 'Que parte do seu dano vem da sua ultimate?',
-    shareHint:
-      'A parte do dano total em um chefe que a própria ultimate causa. Por exemplo, 3 mi de 10 mi são 30%. O resto vem das suas outras habilidades e dos ataques normais.',
-    gearBonus: 'Seu bônus permanente de dano a monstros',
-    gearBonusHint:
-      'O que vem de equipamentos, mascotes, títulos etc., sem contar a ultimate. Quanto mais você tiver, menos o bônus da ultimate acrescenta. Digite 0 se não tiver.',
   },
   recommendation: {
+    basis: (share, bonus) =>
+      `Supõe que a sua ultimate causa ${share} do seu dano e que você tem um bônus permanente de ${bonus} contra monstros.`,
     title: 'Qual usar agora',
     empty: 'Digite o nível de pelo menos uma ultimate de PvE para ver uma recomendação.',
     keep: (name) => `Continue com ${name}`,
@@ -83,7 +75,7 @@ export const pt: Messages = {
           id: 'overall',
           title: 'Mais dano total?',
           note: 'estimativa',
-          help: 'Indica se você causaria mais dano no total ao trocar ou a partir de qual nível causaria. Use este dado para decidir.\n\nSoma o golpe da ultimate e o dano dos seus outros ataques, ambos com o bônus dela.\n\nÉ uma estimativa: depende dos valores opcionais do formulário.',
+          help: 'Indica se você causaria mais dano no total ao trocar ou a partir de qual nível causaria. Use este dado para decidir.\n\nSoma o golpe da ultimate e o dano dos seus outros ataques, ambos com o bônus dela.\n\nÉ uma estimativa: em “Qual usar agora” está o que ela supõe.',
         },
         {
           id: 'withoutLoss',

@@ -29,8 +29,6 @@ function createProfile(overrides: Partial<PlayerProfile> = {}): PlayerProfile {
   return {
     career: 'berserker',
     attack: ATTACK,
-    gearMonsterBonus: GEAR_BONUS,
-    ultimateShare: 0.3,
     equippedId: null,
     levels: {},
     ...overrides,
@@ -118,8 +116,10 @@ describe('break-even', () => {
 describe('recommendation', () => {
   const levels = { [molten.id]: 44, [infernal.id]: 17 }
   const bestWith = (ultimateShare: number) =>
-    getRecommendation(GAME_DATA, createProfile({ levels, equippedId: molten.id, ultimateShare }))
-      ?.ranking[0]?.stigma
+    getRecommendation(GAME_DATA, createProfile({ levels, equippedId: molten.id }), {
+      gearMonsterBonus: GEAR_BONUS,
+      ultimateShare,
+    })?.ranking[0]?.stigma
 
   it('depends on how much damage comes from the ultimate', () => {
     expect(bestWith(0.3)).toBe(molten)
