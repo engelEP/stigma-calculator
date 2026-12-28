@@ -157,6 +157,9 @@ describe('App', () => {
     expect(tried.value).toBe('50')
     await replaceValue(tried, '-1')
     expect(tried.value).toBe('1')
+    // Every key counts: -5 is already the minimum, and the 0 must not turn it into 10.
+    await replaceValue(tried, '-50')
+    expect(tried.value).toBe('1')
     await replaceValue(tried, '50')
     expect(
       card.getByRole<HTMLInputElement>('slider', { name: 'Infernal Thunder Prison' }).value,
