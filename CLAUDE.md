@@ -25,7 +25,7 @@ Read before working on:
 
 - Answer the user in Spanish. Everything in the repository is in English: code, comments, docs and tests. The only exceptions are the translations in `src/i18n/` (`es.ts`, `pt.ts`).
 - Use **pnpm** only. Never npm, npx or yarn.
-- The Git repository is local. Do not commit, push or create a GitHub repository until the user asks.
+- Work on a branch and open a pull request to `main`; merging it publishes the page. Do not commit, push or merge until the user asks.
 - Never skip the hook with `--no-verify`.
 - If a decision changes the architecture, write or update an ADR in `docs/adr/` in the same change.
 

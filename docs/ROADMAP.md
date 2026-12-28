@@ -29,9 +29,9 @@ Done when: entering Berserker, tier 3 at 44 and tier 4 at 17 gives the results i
 - Chart of power by level. Dragging a point, or moving its slider, tries another level and updates every difference.
 - Shareable link.
 
-## Phase 4: publishing
+## Phase 4: publishing (done)
 
-Only when the user asks: GitHub repository, and a workflow that runs the checks and publishes `dist/` on GitHub Pages.
+A workflow runs the checks on each pull request, and publishes `dist/` on GitHub Pages when `main` changes.
 
 The build uses relative paths and was tested in a subfolder, which is how Pages serves a project site.
 
