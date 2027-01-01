@@ -58,32 +58,58 @@ describe('App', () => {
     ).toBeTruthy()
   })
 
-  it('answers the reference case and says what it assumes', async () => {
+  it('says which one deals more total damage and when the other one would', async () => {
     renderApp()
     await enterBerserker()
     const recommendation = getCard('Which one to use now')
-    expect(recommendation.getByText('Keep using Molten Demon Zone')).toBeTruthy()
+    expect(recommendation.getByText('Switch to Infernal Thunder Prison')).toBeTruthy()
+    const more = /^With Infernal.* you would deal .*% more total damage than with Molten/
+    expect(recommendation.getByText(more)).toBeTruthy()
+    expect(getCard('Compare two ultimates').getByText(more)).toBeTruthy()
 
     const step = getCard('What to level up').getByRole('row', { name: /Infernal/ })
     expect(within(step).getByText('Yes from Lv. 35')).toBeTruthy()
-    expect(within(step).getByText('Yes')).toBeTruthy()
-    expect(recommendation.getByText(/hits harder, but .* 3.5% less damage in total/)).toBeTruthy()
     expect(within(step).getByText('~88,300 XP')).toBeTruthy()
-    expect(
-      getCard('What to level up').getByText(/never beat it.*Blood Strike.*Expert Lionheart/),
-    ).toBeTruthy()
-    expect(getCard('Compare two ultimates').getByText(/more than 44.6%/)).toBeTruthy()
 
-    expect(recommendation.getByText(/deals 30% of your damage .* bonus of \+50%/)).toBeTruthy()
+    await fillLevel('Infernal Thunder Prison', '5')
+    expect(recommendation.getByText('Keep using Molten Demon Zone')).toBeTruthy()
+    expect(
+      recommendation.getByText(/less total damage .*Infernal.* surpasses it from Lv\. \d+\.$/),
+    ).toBeTruthy()
+  })
+
+  it('shows the calculation step by step, with the doubtful parts apart', async () => {
+    renderApp()
+    await enterBerserker()
+    await fillLevel('Molten Demon Zone', '45')
+    const card = getCard('Which one to use now')
+    await userEvent.click(card.getByRole('radio', { name: 'How it is calculated' }))
+    const row = (name: RegExp) => card.getByRole('row', { name }).textContent
+    expect(row(/^1\. Hit/)).toMatch(/10\.7M10,500% × 100,000 \+ 210,000.*13\.6M13,310%/)
+    expect(row(/^2\. Total/)).toMatch(/19\.5M10\.7M × \(1 \+ 82%\).*20\.6M/)
+    expect(row(/^3\. Difference/)).toMatch(/\+5\.8%20\.6M ÷ 19\.5M − 1/)
+    expect(row(/^If part/)).toMatch(/17\.7M19\.6M\+10\.\d%/)
+    expect(card.getByText(/Molten.*20% of the hit.*Infernal.*15% of the hit/)).toBeTruthy()
+  })
+
+  it('opens the character as a menu and closes it with Escape', async () => {
+    vi.stubGlobal('matchMedia', () => ({ addEventListener: vi.fn() }))
+    renderApp()
+    const open = screen.getByRole('button', { name: 'Open your character' })
+    await userEvent.click(open)
+    expect(open.getAttribute('aria-expanded')).toBe('true')
+    await userEvent.keyboard('{Escape}')
+    expect(open.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(open)
   })
 
   it('explains each column of the upgrade plan on demand', async () => {
     renderApp()
     await enterBerserker()
-    const button = screen.getByRole('button', { name: 'Explanation: Lose nothing?' })
+    const button = screen.getByRole('button', { name: 'Explanation: Wins in both?' })
     expect(screen.queryByRole('tooltip')).toBeNull()
     await userEvent.click(button)
-    expect(screen.getByRole('tooltip').textContent).toMatch(/matches or beats yours/)
+    expect(screen.getByRole('tooltip').textContent).toMatch(/matches or beats yours in both/)
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
@@ -133,7 +159,7 @@ describe('App', () => {
     await enterBerserker()
     unmount()
     renderApp()
-    expect(screen.getByText('Keep using Molten Demon Zone')).toBeTruthy()
+    expect(screen.getByText('Switch to Infernal Thunder Prison')).toBeTruthy()
   })
 
   it('turns numbers out of range into the closest limit', async () => {

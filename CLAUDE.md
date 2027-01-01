@@ -90,7 +90,7 @@ Read before working on:
 
 - Mobile first: the main use is a phone next to the game. Touch targets of at least 44 px.
 - Native elements first. Every input has a visible label. Color is never the only signal.
-- Always show the assumptions of an estimate next to its result.
+- Never fill a gap in the data with an invented value. If something cannot be calculated from the game data and what the player entered, say so and show the facts.
 
 ## Tests
 

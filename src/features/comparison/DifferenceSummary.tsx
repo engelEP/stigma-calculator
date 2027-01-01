@@ -1,16 +1,13 @@
 import { DeltaValue } from '../../components/ui/DeltaValue.tsx'
 import { getPower } from '../../domain/power.ts'
-import type { PlayerProfile } from '../../domain/profile.ts'
-import { getOverallGain } from '../../domain/recommendation.ts'
-import type { GameData } from '../../domain/stigma.ts'
 import { areComparable, getStat, PowerType } from '../../domain/stigma.ts'
+import { getGain, getScore } from '../../domain/score.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 import type { StigmaPair } from './pair.ts'
 
 interface Props {
-  data: GameData
-  profile: PlayerProfile
   pair: StigmaPair
+  attack: number
 }
 
 interface Item {
@@ -22,7 +19,7 @@ interface Item {
 }
 
 /** What is gained and lost by switching, at the levels being tried. */
-export function DifferenceSummary({ data, profile, pair: { current, candidate } }: Props) {
+export function DifferenceSummary({ pair: { current, candidate }, attack }: Props) {
   const { messages, format } = useI18n()
   const texts = messages.simulation
   const { powerType } = current.stigma
@@ -30,8 +27,8 @@ export function DifferenceSummary({ data, profile, pair: { current, candidate } 
   const items: Item[] = []
 
   if (comparable && powerType !== PowerType.None) {
-    const from = getPower(current.stigma, current.level, profile.attack)
-    const to = getPower(candidate.stigma, candidate.level, profile.attack)
+    const from = getPower(current.stigma, current.level, attack)
+    const to = getPower(candidate.stigma, candidate.level, attack)
     const gain = to / from - 1
     items.push({
       id: 'power',
@@ -54,13 +51,16 @@ export function DifferenceSummary({ data, profile, pair: { current, candidate } 
   })
 
   if (comparable && powerType === PowerType.Damage) {
-    const gain = getOverallGain(data, profile, current, candidate)
+    const gain = getGain(current, candidate, attack)
     items.push({
-      id: 'overall',
-      label: texts.overall,
+      id: 'total',
+      label: messages.result.total,
       difference: gain,
       text: format.signedPercent(gain),
-      detail: texts.estimate,
+      detail: texts.change(
+        format.compact(getScore(current, attack)),
+        format.compact(getScore(candidate, attack)),
+      ),
     })
   }
 

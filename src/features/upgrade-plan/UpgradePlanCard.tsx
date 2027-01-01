@@ -59,7 +59,7 @@ export function UpgradePlanCard({ data, profile }: Props) {
       render: (option: UpgradeOption) => (
         <GoalValue
           goal={option[id]}
-          isReasonToSwitch={option.overall.status === GoalStatus.Reached}
+          isReasonToSwitch={option.total.status === GoalStatus.Reached}
         />
       ),
     })),

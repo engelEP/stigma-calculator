@@ -3,8 +3,11 @@ import type { Messages } from './en.ts'
 /** Spanish texts. Names of classes and ultimates stay as in the game. */
 export const es: Messages = {
   app: {
+    openMenu: 'Abrir tu personaje',
+    closeMenu: 'Cerrar',
     title: 'Calculadora de stigmas',
-    subtitle: 'Descubre qué Stigma Ultimate usar y cuál te conviene subir.',
+    subtitle:
+      'Compara tus Stigma Ultimates: cuál hace más daño y desde qué nivel conviene cambiar.',
     language: 'Idioma',
     dataDate: (date) => `Datos del juego del ${date}. Proyecto de fans, no oficial.`,
     errorTitle: 'Algo salió mal',
@@ -22,44 +25,57 @@ export const es: Messages = {
     attack: 'Ataque',
     levels: 'Tus ultimates',
     levelsHint:
-      'Escribe el nivel que aparece en el juego, con el bono incluido. Por ejemplo, si ves 45 +1, escribe 46. Déjalo en 0 si no tienes esa ultimate.',
-    tier: (tier) => `Grupo ${tier}`,
+      'Escribe el nivel total que ves en el juego: si aparece 45 +1, escribe 46. Deja 0 en las que no tengas.',
+    tier: (tier) => `Tier ${tier}`,
     pvpName: (name) => `${name} (PvP)`,
     equipped: '¿Cuál usas ahora?',
   },
   recommendation: {
-    basis: (share, bonus) =>
-      `Supone que tu ultimate hace el ${share} de tu daño y que tienes un bono permanente de ${bonus} contra monstruos.`,
     title: 'Cuál usar ahora',
     empty: 'Escribe el nivel de al menos una ultimate de PvE para ver una recomendación.',
     keep: (name) => `Sigue con ${name}`,
     switchTo: (name) => `Cambia a ${name}`,
-    gain: (gain) => `Aproximadamente un ${gain} respecto a la que usas ahora.`,
     onlyOne: 'No tienes otra ultimate que se pueda comparar con ella.',
-    best: 'Es la mejor de las que tienes.',
-    ranking: 'Tus ultimates, de mejor a peor',
+    options: 'Tus ultimates comparadas con la que usas',
     name: 'Ultimate',
-    level: 'Nivel',
-    difference: { damage: 'Daño total', healing: 'Curación', none: 'Bono' },
-    strongerHitOnly: (name, loss) =>
-      `${name} pega más fuerte, pero en total harías aproximadamente un ${loss} menos de daño, porque su bono para tus otros ataques es menor.`,
+    power: { damage: 'Golpe', healing: 'Curación' },
+    bonus: 'Bono a monstruos',
     equipped: 'En uso',
     excluded: (names) => `No se incluyen porque su efecto se mide de otra forma: ${names}.`,
   },
-  assumptions: {
+  calculation: {
+    result: 'Resultado',
+    title: 'Cómo se calcula',
+    step: 'Paso',
+    hit: '1. Golpe',
+    hitFormula: (ratio, attack, flat) => `${ratio} × ${attack} + ${flat}`,
+    total: '2. Daño total',
+    totalFormula: (hit, bonus) => `${hit} × (1 + ${bonus})`,
+    difference: '3. Diferencia',
+    division: (to, from) => `${to} ÷ ${from} − 1`,
+    equipped: 'En uso',
+    withoutBonus: 'Si parte del golpe no lleva bono',
+    doubtNote:
+      'El juego no aclara si todo el golpe recibe el bono. El resultado supone que sí; la última fila muestra qué pasaría si la parte dudosa no lo recibe.',
+    doubt: {
+      before: (name, share) => `En ${name}, el ${share} del golpe llega antes que el bono.`,
+      after: (name, share) => `En ${name}, el ${share} del golpe llega cuando el bono termina.`,
+      companion: (name) => `En ${name}, el bono es para Arama y no para el golpe.`,
+    },
+  },
+  notes: {
     damage:
-      'Es una estimación contra un solo monstruo mientras dura el bono. No tiene en cuenta los críticos, la defensa ni los golpes que fallan.',
-    healing:
-      'Están ordenadas solo por la curación de cada uso. No se tienen en cuenta los bonos para el grupo.',
-    none: 'Estas ultimates no hacen daño por sí mismas. Están ordenadas solo por su bono contra monstruos.',
+      'El daño total es el golpe de la ultimate más su propio bono. No cuenta tus otras habilidades ni tu equipo.',
+    healing: 'Es la curación de un solo uso. No cuenta los bonos para el grupo.',
+    none: 'Estas ultimates no hacen daño por sí mismas, así que solo se compara su bono contra monstruos.',
   },
   upgrade: {
     title: 'Qué subir de nivel',
     description: (name, level) =>
-      `Descubre cuándo supera cada ultimate a tu ${name} Nv.\u00a0${level}.`,
+      `Desde qué nivel cada ultimate supera a tu ${name} Nv.\u00a0${level}.`,
     empty: 'Escribe el nivel de tus ultimates para ver cuál te conviene subir.',
-    none: 'Ninguna otra ultimate puede superarla, ni siquiera en su nivel máximo.',
-    useless: (names) => `Estas nunca la superan, ni siquiera en su nivel máximo: ${names}.`,
+    none: 'Ninguna otra ultimate puede superarla, ni en su nivel máximo.',
+    useless: (names) => `Estas nunca la superan, ni en su nivel máximo: ${names}.`,
     now: (level) => `Ahora Nv.\u00a0${level}`,
     notOwned: 'No la tienes',
     name: 'Ultimate',
@@ -68,20 +84,20 @@ export const es: Messages = {
         {
           id: 'power',
           title: '¿Pega más fuerte?',
-          note: 'sin contar su bono',
-          help: 'Indica si la propia ultimate hace más daño que la tuya o desde qué nivel lo hará.\n\nNo cuenta el bono de daño que da a tus otros ataques. Por eso, «Sí» no significa que hagas más daño en total: para saberlo, mira «¿Más daño total?».\n\nEjemplo: la tuya pega 10,7 M y esta 13,6 M, pero la tuya te da más bono.',
+          note: 'golpe sin bono',
+          help: 'Dice si su golpe es más fuerte que el de la tuya o desde qué nivel lo será.\n\nEs el golpe solo, sin el bono. Para saber cuál hace más daño al final, mira «¿Más daño total?».',
         },
         {
-          id: 'overall',
+          id: 'total',
           title: '¿Más daño total?',
-          note: 'estimado',
-          help: 'Indica si harías más daño en total al cambiar o desde qué nivel lo harías. Usa este dato para decidir.\n\nSuma el golpe de la ultimate y el daño de tus otros ataques, ambos con su bono.\n\nEs una estimación: en «Cuál usar ahora» se explica qué supone.',
+          note: 'golpe más bono',
+          help: 'Dice si hace más daño que la tuya, contando su golpe y su bono, o desde qué nivel lo hará. Es la columna para decidir.\n\nEjemplo: un golpe de 10 M con un bono de 80% son 18 M.',
         },
         {
           id: 'withoutLoss',
-          title: '¿Sin perder nada?',
+          title: '¿Gana en ambos?',
           note: 'golpe y bono',
-          help: 'Indica si esta ultimate iguala o supera a la tuya tanto en golpe como en bono de daño a monstruos, o desde qué nivel lo hará.\n\nDesde ese nivel conviene cambiar, juegues como juegues.\n\nEjemplo: si la tuya da +76%, esta también debe dar al menos +76%.',
+          help: 'Dice si iguala o supera a la tuya en las dos cosas a la vez, golpe y bono, o desde qué nivel lo hará.\n\nUna ultimate puede hacer más daño total aunque su bono sea menor.',
         },
       ],
       healing: [
@@ -89,13 +105,13 @@ export const es: Messages = {
           id: 'power',
           title: '¿Cura más?',
           note: 'sin contar su bono',
-          help: 'Indica si esta ultimate cura más que la tuya o desde qué nivel lo hará.\n\nCuenta solo la curación, no el bono de daño.',
+          help: 'Dice si cura más que la tuya o desde qué nivel lo hará.\n\nCuenta solo la curación, no el bono.',
         },
         {
           id: 'withoutLoss',
-          title: '¿Sin perder nada?',
+          title: '¿Gana en ambos?',
           note: 'curación y bono',
-          help: 'Indica si esta ultimate iguala o supera a la tuya tanto en curación como en bono de daño a monstruos, o desde qué nivel lo hará.\n\nDesde ese nivel no pierdes nada al cambiar.',
+          help: 'Dice si iguala o supera a la tuya en las dos cosas a la vez, curación y bono, o desde qué nivel lo hará.',
         },
       ],
       none: [
@@ -103,18 +119,17 @@ export const es: Messages = {
           id: 'withoutLoss',
           title: '¿Más bono?',
           note: 'contra monstruos',
-          help: 'Indica si esta ultimate da más bono de daño a monstruos que la tuya o desde qué nivel lo hará.\n\nEstas ultimates no hacen daño por sí mismas, así que solo se compara el bono.',
+          help: 'Dice si da más bono de daño a monstruos que la tuya o desde qué nivel lo dará.\n\nEstas ultimates no hacen daño por sí mismas, así que solo se compara el bono.',
         },
       ],
     },
-    experienceNote:
-      'La experiencia es aproximada: supone que tu nivel actual no incluye un bono +.',
+    experienceNote: 'La EXP es aproximada: no descuenta los niveles extra (+1, +2…) que ya tengas.',
     yes: 'Sí',
     no: 'No',
     never: 'No, nunca',
     goal: (level) => `Sí desde Nv.\u00a0${level}`,
     experience: (amount) => `~${amount} EXP`,
-    needsBonus: 'Solo con bono +',
+    needsBonus: 'Solo con niveles +',
   },
   comparison: {
     title: 'Comparar dos ultimates',
@@ -127,33 +142,43 @@ export const es: Messages = {
     stat: 'Estadística',
     atLevel: (level) => `Nv.\u00a0${level}`,
     difference: 'Diferencia',
-    power: { damage: 'Daño por uso', healing: 'Curación por uso', none: 'Potencia' },
-    powerPerEnergy: 'Por punto de energía',
+    power: { damage: 'Golpe (sin bono)', healing: 'Curación', none: 'Potencia' },
     notComparable:
       'Su efecto se mide de otra forma, así que solo se comparan sus bonos y otras estadísticas.',
   },
-  switchCondition: {
-    always: (name) =>
-      `${name} te conviene más, sin importar qué parte de tu daño haga tu ultimate.`,
-    never: (name) => `${name} no te conviene, sin importar qué parte de tu daño haga tu ultimate.`,
-    aboveShare: (name, share) =>
-      `${name} te conviene si tu ultimate actual hace más del ${share} de tu daño total.`,
-    belowShare: (name, share) =>
-      `${name} te conviene si tu ultimate actual hace menos del ${share} de tu daño total.`,
+  result: {
+    total: 'Daño total',
+    damage: {
+      more: (candidate, gain, current) =>
+        `Con ${candidate} harías un ${gain} más de daño total que con ${current}.`,
+      less: (candidate, gain, current) =>
+        `Con ${candidate} harías un ${gain} menos de daño total que con ${current}.`,
+    },
+    healing: {
+      more: (candidate, gain, current) =>
+        `Con ${candidate} curarías un ${gain} más que con ${current}.`,
+      less: (candidate, gain, current) =>
+        `Con ${candidate} curarías un ${gain} menos que con ${current}.`,
+    },
+    none: {
+      more: (candidate, _gain, current) => `${candidate} da más bono que ${current}.`,
+      less: (candidate, _gain, current) => `${candidate} da menos bono que ${current}.`,
+    },
+    same: (candidate, current) => `${candidate} y ${current} son prácticamente iguales.`,
+    fromLevel: (name, level) => `${name} la supera desde Nv.\u00a0${level}.`,
+    never: (name) => `${name} no llega a superarla ni en su nivel máximo.`,
   },
   simulation: {
     level: 'Nv.',
     linked: 'Usar el mismo nivel en las dos',
     reset: 'Volver a mis niveles',
     title: (candidate, current) => `${candidate} comparada con ${current}`,
-    power: { damage: 'Daño del golpe', healing: 'Curación' },
-    overall: 'Daño total',
-    estimate: 'estimado',
+    power: { damage: 'Golpe (sin bono)', healing: 'Curación' },
     change: (from, to) => `${from} → ${to}`,
   },
   chart: {
     damage: {
-      title: 'Daño del golpe en cada nivel',
+      title: 'Golpe en cada nivel, sin bono',
       description: (current, candidate) =>
         `Gráfico de líneas con el daño por uso de ${current} y ${candidate} en cada nivel.`,
       crossover: (name, level, other, otherLevel) =>
@@ -236,8 +261,5 @@ export const es: Messages = {
     enemySlow: 'Enemigo: menos velocidad',
     manaRestored: 'MP recuperado',
     maxMana: 'MP máximo',
-    initialEnergy: 'Energía inicial',
-    sharedInitialEnergy: 'Energía inicial compartida',
-    energyCost: 'Coste de energía',
   },
 }

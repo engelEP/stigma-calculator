@@ -12,6 +12,8 @@ export interface Column<Row> {
   note?: string
   /** Explanation of the column, shown on demand. */
   help?: string
+  /** Left out on phones, when another column already shows its value there. */
+  isWideOnly?: boolean
   render: (row: Row) => ReactNode
 }
 
@@ -48,7 +50,7 @@ function WideTable<Row>({ caption, columns, rows, getRowId }: LayoutProps<Row>) 
               <th
                 key={column.id}
                 scope="col"
-                className={`py-2 align-bottom font-medium ${index === 0 ? 'pr-2 text-left sm:w-full' : 'pl-1.5 text-right sm:pl-3 sm:whitespace-nowrap'}`}
+                className={`py-2 align-bottom font-medium ${index === 0 ? 'pr-2 text-left sm:w-full' : 'pl-1.5 text-right sm:pl-3 sm:whitespace-nowrap'} ${column.isWideOnly ? 'max-sm:hidden' : ''}`}
               >
                 <ColumnHeader column={column} />
               </th>
@@ -58,7 +60,7 @@ function WideTable<Row>({ caption, columns, rows, getRowId }: LayoutProps<Row>) 
         <tbody>
           {rows.map((row) => (
             <tr key={getRowId(row)} className="border-b border-line last:border-0">
-              {columns.map(({ id, render }, index) =>
+              {columns.map(({ id, render, isWideOnly }, index) =>
                 index === 0 ? (
                   <th key={id} scope="row" className="py-2.5 pr-2 text-left font-medium">
                     {render(row)}
@@ -66,7 +68,7 @@ function WideTable<Row>({ caption, columns, rows, getRowId }: LayoutProps<Row>) 
                 ) : (
                   <td
                     key={id}
-                    className="py-2.5 pl-1.5 text-right whitespace-nowrap tabular-nums sm:pl-3"
+                    className={`py-2.5 pl-1.5 text-right whitespace-nowrap tabular-nums sm:pl-3 ${isWideOnly ? 'max-sm:hidden' : ''}`}
                   >
                     {render(row)}
                   </td>

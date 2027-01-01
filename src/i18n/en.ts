@@ -1,9 +1,10 @@
+import type { DoubtReason } from '../domain/score.ts'
 import type { StatId } from '../domain/stats.ts'
 import type { PowerType } from '../domain/stigma.ts'
 
 /** Goals of the upgrade plan, each with its explanation. */
 interface GoalTexts {
-  id: 'power' | 'overall' | 'withoutLoss'
+  id: 'power' | 'total' | 'withoutLoss'
   title: string
   note: string
   help: string
@@ -12,8 +13,11 @@ interface GoalTexts {
 /** English texts. They also define what every other language must translate. */
 export const en = {
   app: {
+    openMenu: 'Open your character',
+    closeMenu: 'Close',
     title: 'Stigma Calculator',
-    subtitle: 'Find out which Stigma Ultimate to use and which one to level up.',
+    subtitle:
+      'Compare your Stigma Ultimates: which one deals more damage and from which level to switch.',
     language: 'Language',
     dataDate: (date: string) => `Game data from ${date}. Unofficial fan project.`,
     errorTitle: 'Something went wrong',
@@ -31,45 +35,57 @@ export const en = {
     attack: 'Attack',
     levels: 'Your ultimates',
     levelsHint:
-      'Enter the level shown in the game, including any bonus. For example, enter 46 for 45 +1. Leave it at 0 if you do not have that ultimate.',
+      'Enter the total level you see in the game: for 45 +1, enter 46. Leave 0 for the ones you do not have.',
     tier: (tier: number) => `Tier ${tier}`,
     pvpName: (name: string) => `${name} (PvP)`,
     equipped: 'Which one are you using now?',
   },
   recommendation: {
-    basis: (share: string, bonus: string) =>
-      `It assumes that your ultimate deals ${share} of your damage and that you have a permanent bonus of ${bonus} against monsters.`,
     title: 'Which one to use now',
     empty: 'Enter the level of at least one PvE ultimate to see a recommendation.',
     keep: (name: string) => `Keep using ${name}`,
     switchTo: (name: string) => `Switch to ${name}`,
-    gain: (gain: string) => `About ${gain} compared with the one you are using.`,
     onlyOne: 'You have no other ultimate that can be compared with it.',
-    best: 'It is the best one you have.',
-    ranking: 'Your ultimates, best first',
+    options: 'Your ultimates compared with the one you are using',
     name: 'Ultimate',
-    level: 'Level',
-    difference: {
-      damage: 'Total damage',
-      healing: 'Healing',
-      none: 'Bonus',
-    } satisfies Record<PowerType, string>,
-    strongerHitOnly: (name: string, loss: string) =>
-      `${name} hits harder, but you would deal about ${loss} less damage in total, because its bonus for your other attacks is smaller.`,
+    power: { damage: 'Hit', healing: 'Healing' },
+    bonus: 'Bonus vs monsters',
     equipped: 'In use',
     excluded: (names: string) =>
       `Not included because their effect is measured differently: ${names}.`,
   },
-  assumptions: {
+  calculation: {
+    result: 'Result',
+    title: 'How it is calculated',
+    step: 'Step',
+    hit: '1. Hit',
+    hitFormula: (ratio: string, attack: string, flat: string) => `${ratio} × ${attack} + ${flat}`,
+    total: '2. Total damage',
+    totalFormula: (hit: string, bonus: string) => `${hit} × (1 + ${bonus})`,
+    difference: '3. Difference',
+    division: (to: string, from: string) => `${to} ÷ ${from} − 1`,
+    equipped: 'In use',
+    withoutBonus: 'If part of the hit gets no bonus',
+    doubtNote:
+      'The game does not say whether the whole hit gets the bonus. The result takes it that it does; the last row shows what would happen if the doubtful part does not.',
+    doubt: {
+      before: (name: string, share: string) =>
+        `In ${name}, ${share} of the hit lands before the bonus.`,
+      after: (name: string, share: string) =>
+        `In ${name}, ${share} of the hit lands when the bonus ends.`,
+      companion: (name: string) => `In ${name}, the bonus is for Arama and not for the hit.`,
+    } satisfies Record<DoubtReason, (name: string, share: string) => string>,
+  },
+  notes: {
     damage:
-      'This is an estimate against a single monster while the bonus lasts. It does not take into account critical hits, defense or missed hits.',
-    healing: 'Ranked only by healing per use. Bonuses for the group are not taken into account.',
-    none: 'These ultimates deal no damage of their own. They are ranked only by their bonus against monsters.',
+      'Total damage is the hit of the ultimate plus its own bonus. It does not count your other skills or your gear.',
+    healing: 'This is the healing of a single use. It does not count the bonuses for the group.',
+    none: 'These ultimates deal no damage of their own, so only their bonus against monsters is compared.',
   } satisfies Record<PowerType, string>,
   upgrade: {
     title: 'What to level up',
     description: (name: string, level: number) =>
-      `Find out when each ultimate beats your ${name} Lv.\u00a0${level}.`,
+      `From which level each ultimate beats your ${name} Lv.\u00a0${level}.`,
     empty: 'Enter the level of your ultimates to see which one is worth leveling up.',
     none: 'No other ultimate can beat it, not even at its maximum level.',
     useless: (names: string) => `These never beat it, not even at their maximum level: ${names}.`,
@@ -81,20 +97,20 @@ export const en = {
         {
           id: 'power',
           title: 'Hits harder?',
-          note: 'without its bonus',
-          help: 'Whether the ultimate itself deals more damage than yours, or from which level it will.\n\nIt leaves out the damage bonus it gives to your other attacks. So “Yes” does not mean that you deal more damage in total: for that, check “More total damage?”.\n\nExample: yours hits for 10.7M and this one for 13.6M, but yours gives you a bigger bonus.',
+          note: 'hit without bonus',
+          help: 'Whether its hit is stronger than yours, or from which level it will be.\n\nIt is the hit alone, without the bonus. To know which one deals more damage in the end, check “More total damage?”.',
         },
         {
-          id: 'overall',
+          id: 'total',
           title: 'More total damage?',
-          note: 'estimate',
-          help: 'Whether switching gives you more damage in total, or from which level it will. Use this one to decide.\n\nIt adds up the hit of the ultimate and the damage of your other attacks, both with its bonus.\n\nIt is an estimate: “Which one to use now” says what it assumes.',
+          note: 'hit plus bonus',
+          help: 'Whether it deals more damage than yours, counting its hit and its bonus, or from which level it will. This is the column to decide.\n\nExample: a hit of 10M with a bonus of 80% is 18M.',
         },
         {
           id: 'withoutLoss',
-          title: 'Lose nothing?',
+          title: 'Wins in both?',
           note: 'hit and bonus',
-          help: 'Whether this ultimate matches or beats yours in both its hit and its damage bonus against monsters, or from which level it will.\n\nFrom that level on, switching is better no matter how you play.\n\nExample: if yours gives +76%, this one must also give at least +76%.',
+          help: 'Whether it matches or beats yours in both things at once, hit and bonus, or from which level it will.\n\nAn ultimate can deal more total damage even with a smaller bonus.',
         },
       ],
       healing: [
@@ -102,13 +118,13 @@ export const en = {
           id: 'power',
           title: 'Heals more?',
           note: 'without its bonus',
-          help: 'Whether this ultimate heals more than yours, or from which level it will.\n\nIt counts only the healing, not the damage bonus.',
+          help: 'Whether it heals more than yours, or from which level it will.\n\nIt counts only the healing, not the bonus.',
         },
         {
           id: 'withoutLoss',
-          title: 'Lose nothing?',
+          title: 'Wins in both?',
           note: 'healing and bonus',
-          help: 'Whether this ultimate matches or beats yours in both healing and damage bonus against monsters, or from which level it will.\n\nFrom that level on, you lose nothing by switching.',
+          help: 'Whether it matches or beats yours in both things at once, healing and bonus, or from which level it will.',
         },
       ],
       none: [
@@ -116,18 +132,18 @@ export const en = {
           id: 'withoutLoss',
           title: 'Bigger bonus?',
           note: 'against monsters',
-          help: 'Whether this ultimate gives a bigger damage bonus against monsters than yours, or from which level it will.\n\nThese ultimates deal no damage of their own, so only the bonus is compared.',
+          help: 'Whether it gives a bigger damage bonus against monsters than yours, or from which level it will.\n\nThese ultimates deal no damage of their own, so only the bonus is compared.',
         },
       ],
     } satisfies Record<PowerType, GoalTexts[]>,
     experienceNote:
-      'The XP is approximate: it assumes that your current level does not include a + bonus.',
+      'The XP is approximate: it does not discount the extra levels (+1, +2…) you may already have.',
     yes: 'Yes',
     no: 'No',
     never: 'No, never',
     goal: (level: number) => `Yes from Lv.\u00a0${level}`,
     experience: (amount: string) => `~${amount} XP`,
-    needsBonus: 'Only with a + bonus',
+    needsBonus: 'Only with + levels',
   },
   comparison: {
     title: 'Compare two ultimates',
@@ -141,37 +157,49 @@ export const en = {
     atLevel: (level: number) => `Lv.\u00a0${level}`,
     difference: 'Difference',
     power: {
-      damage: 'Damage per use',
-      healing: 'Healing per use',
+      damage: 'Hit (without bonus)',
+      healing: 'Healing',
       none: 'Power',
     } satisfies Record<PowerType, string>,
-    powerPerEnergy: 'Per energy point',
     notComparable:
       'Their effect is measured differently, so only their bonuses and other stats are compared.',
   },
-  switchCondition: {
-    always: (name: string) =>
-      `${name} is the better choice, no matter how much of your damage comes from your ultimate.`,
-    never: (name: string) =>
-      `${name} is not worth it, no matter how much of your damage comes from your ultimate.`,
-    aboveShare: (name: string, share: string) =>
-      `${name} is worth it if your current ultimate deals more than ${share} of your total damage.`,
-    belowShare: (name: string, share: string) =>
-      `${name} is worth it if your current ultimate deals less than ${share} of your total damage.`,
+  result: {
+    total: 'Total damage',
+    damage: {
+      more: (candidate: string, gain: string, current: string) =>
+        `With ${candidate} you would deal ${gain} more total damage than with ${current}.`,
+      less: (candidate: string, gain: string, current: string) =>
+        `With ${candidate} you would deal ${gain} less total damage than with ${current}.`,
+    },
+    healing: {
+      more: (candidate: string, gain: string, current: string) =>
+        `With ${candidate} you would heal ${gain} more than with ${current}.`,
+      less: (candidate: string, gain: string, current: string) =>
+        `With ${candidate} you would heal ${gain} less than with ${current}.`,
+    },
+    none: {
+      more: (candidate: string, _gain: string, current: string) =>
+        `${candidate} gives a bigger bonus than ${current}.`,
+      less: (candidate: string, _gain: string, current: string) =>
+        `${candidate} gives a smaller bonus than ${current}.`,
+    },
+    same: (candidate: string, current: string) =>
+      `${candidate} and ${current} are practically equal.`,
+    fromLevel: (name: string, level: number) => `${name} surpasses it from Lv.\u00a0${level}.`,
+    never: (name: string) => `${name} does not surpass it, not even at its maximum level.`,
   },
   simulation: {
     level: 'Lv.',
     linked: 'Use the same level for both',
     reset: 'Back to my levels',
     title: (candidate: string, current: string) => `${candidate} compared with ${current}`,
-    power: { damage: 'Damage of the hit', healing: 'Healing' },
-    overall: 'Total damage',
-    estimate: 'estimate',
+    power: { damage: 'Hit (without bonus)', healing: 'Healing' },
     change: (from: string, to: string) => `${from} → ${to}`,
   },
   chart: {
     damage: {
-      title: 'Damage of the hit at each level',
+      title: 'Hit at each level, without bonus',
       description: (current: string, candidate: string) =>
         `Line chart of the damage per use of ${current} and ${candidate} at each level.`,
       crossover: (name: string, level: number, other: string, otherLevel: number) =>
@@ -254,9 +282,6 @@ export const en = {
     enemySlow: 'Enemy: movement speed reduced',
     manaRestored: 'MP restored',
     maxMana: 'Max MP',
-    initialEnergy: 'Initial energy',
-    sharedInitialEnergy: 'Shared initial energy',
-    energyCost: 'Energy cost',
   } satisfies Record<StatId, string>,
 }
 

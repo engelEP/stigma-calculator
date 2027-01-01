@@ -40,7 +40,7 @@ Changes reach `main` through pull requests. [The workflow](.github/workflows/pag
 | ---------------------------------------------------- | --------------------------------------------------- |
 | [CLAUDE.md](CLAUDE.md)                               | Rules and good practices                            |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)         | Structure, layers and components                    |
-| [docs/CALCULATIONS.md](docs/CALCULATIONS.md)         | Formulas, assumptions and reference cases           |
+| [docs/CALCULATIONS.md](docs/CALCULATIONS.md)         | Formulas and reference cases                        |
 | [docs/DATA.md](docs/DATA.md)                         | Data format, origin and how to update it            |
 | [docs/CROSSOVER_LEVELS.md](docs/CROSSOVER_LEVELS.md) | Results already calculated for all classes          |
 | [docs/ROADMAP.md](docs/ROADMAP.md)                   | Phases and open questions                           |

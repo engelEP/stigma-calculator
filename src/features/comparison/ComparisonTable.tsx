@@ -1,9 +1,8 @@
 import type { Column } from '../../components/ui/DataTable.tsx'
 import { DataTable } from '../../components/ui/DataTable.tsx'
 import { DeltaValue } from '../../components/ui/DeltaValue.tsx'
-import { getPower, getPowerPerEnergy } from '../../domain/power.ts'
+import { getPower } from '../../domain/power.ts'
 import { LOWER_IS_BETTER, STAT_IDS } from '../../domain/stats.ts'
-import type { Stigma } from '../../domain/stigma.ts'
 import { areComparable, getStat, PowerType } from '../../domain/stigma.ts'
 import type { I18n } from '../../i18n/useI18n.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
@@ -28,6 +27,16 @@ export function ComparisonTable({ pair, attack }: Props) {
   const i18n = useI18n()
   const texts = i18n.messages.comparison
   const { current, candidate } = pair
+  const renderDifference = (row: Row) => {
+    const difference = row.candidate - row.current
+    return (
+      <DeltaValue
+        value={difference}
+        text={withSign(difference, row.format(difference))}
+        lowerIsBetter={row.lowerIsBetter}
+      />
+    )
+  }
   const columns: readonly Column<Row>[] = [
     { id: 'stat', header: texts.stat, render: ({ label }) => label },
     {
@@ -40,21 +49,18 @@ export function ComparisonTable({ pair, attack }: Props) {
       id: 'candidate',
       header: candidate.stigma.name,
       note: texts.atLevel(candidate.level),
-      render: (row) => row.format(row.candidate),
+      render: (row) => (
+        <>
+          {row.format(row.candidate)}
+          <span className="block sm:hidden">{renderDifference(row)}</span>
+        </>
+      ),
     },
     {
       id: 'difference',
       header: texts.difference,
-      render: (row) => {
-        const difference = row.candidate - row.current
-        return (
-          <DeltaValue
-            value={difference}
-            text={withSign(difference, row.format(difference))}
-            lowerIsBetter={row.lowerIsBetter}
-          />
-        )
-      },
+      isWideOnly: true,
+      render: renderDifference,
     },
   ]
 
@@ -77,22 +83,16 @@ function createPowerRows(
   const { powerType } = current.stigma
   if (powerType === PowerType.None || !areComparable(current.stigma, candidate.stigma)) return []
 
-  const createRow = (
-    id: string,
-    label: string,
-    getValue: (stigma: Stigma, level: number, attack: number) => number,
-  ): Row => ({
-    id,
-    label,
-    current: getValue(current.stigma, current.level, attack),
-    candidate: getValue(candidate.stigma, candidate.level, attack),
-    lowerIsBetter: false,
-    // Short, so that the table fits on a phone. The rows below give the exact parts.
-    format: format.compact,
-  })
   return [
-    createRow('power', texts.power[powerType], getPower),
-    createRow('powerPerEnergy', texts.powerPerEnergy, getPowerPerEnergy),
+    {
+      id: 'power',
+      label: texts.power[powerType],
+      current: getPower(current.stigma, current.level, attack),
+      candidate: getPower(candidate.stigma, candidate.level, attack),
+      lowerIsBetter: false,
+      // Short, so that the table fits on a phone. The rows below give the exact parts.
+      format: format.compact,
+    },
   ]
 }
 
