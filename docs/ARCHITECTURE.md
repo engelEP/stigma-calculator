@@ -49,14 +49,13 @@ stigma-calculator/
 │   ├── app/                   # App, layout, player profile state
 │   ├── config/                # constants.ts
 │   ├── domain/
-│   │   ├── assumptions.ts     # fixed values of the estimate
 │   │   ├── stats.ts           # every stat and its unit
 │   │   ├── stigma.ts          # types: Stigma, GameData, StigmaKind, PowerType
 │   │   ├── profile.ts         # what the player enters
 │   │   ├── levels.ts          # search of the first level that meets a condition
 │   │   ├── power.ts           # damage or healing per cast
 │   │   ├── crossover.ts       # first level that surpasses another stigma
-│   │   ├── break-even.ts      # share of damage needed to switch
+│   │   ├── score.ts           # number that decides which ultimate is better
 │   │   ├── experience.ts      # cost between levels
 │   │   └── recommendation.ts  # combines the above into an answer
 │   ├── i18n/                  # texts by language, provider and useI18n
@@ -114,16 +113,17 @@ interface PlayerProfile {
 | `Field` (label, help, error)                         | Every form control                                    |
 | `NumberField` (limits, draft while typing)           | Attack, levels                                        |
 | `Select`                                             | Class, ultimates to compare                           |
+| `Sidebar` (column, or menu on small screens)         | Character form                                        |
 | `Checkbox`, `Button` (main or text)                  | Comparison, share, error screen                       |
 | `SegmentedControl` (few exclusive options)           | Language                                              |
 | `FieldSection` (bordered group)                      | Profile form                                          |
 | `IconLabel` (picture and name)                       | Every place that names an ultimate                    |
 | `HelpTip` (explanation on demand)                    | Table headers, through `help` in a `DataTable` column |
-| `Card`                                               | Every section                                         |
+| `Card`, `CollapsibleCard`                            | Every section; the comparison starts closed           |
 | `DataTable` (typed columns, a list when narrow)      | Comparison, upgrade plan, recommendation              |
 | `DeltaValue` (sign, icon and color)                  | Comparison, recommendation                            |
 | `LevelSlider` (field and slider for the same number) | Comparison                                            |
-| `Callout` (`info`, `warning`)                        | Assumptions, invalid input                            |
+| `Callout` (`info`, `warning`)                        | Notes, warnings                                       |
 
 ## Languages
 

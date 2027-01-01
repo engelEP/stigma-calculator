@@ -15,61 +15,50 @@ The player enters the **total** level shown in the game, bonus included: 45 +1 i
 power = coefficient(level) * attack + flat(level)
 ```
 
-Used for damage and for healing. The ratio per energy point is `power / energyCost`.
+Used for damage and for healing.
 
 ## Crossover level
 
 The first level of the new ultimate whose value is **strictly greater** than the value of the current one at a given level. It is calculated per stat, because power and bonuses do not cross at the same level. The result can be "never".
 
-## Is it worth switching earlier?
-
-A new ultimate may hit harder but give a smaller damage bonus against monsters, which also affects the rest of the attacks. For the time the bonus lasts:
+## Total damage
 
 ```text
-total = (power + rest) * (1 + gearBonus + stigmaBonus)
+total = power * (1 + bonus of the ultimate)
 ```
 
-Solving for `rest` when both totals are equal gives the break-even point, shown as the share of the damage that must come from the current ultimate:
+It compares the ultimates by themselves. Only their values and the attack are used: no other bonus, skill or stat of the player. All of them have a cooldown of 20 seconds, so one use of each is compared and energy is left out.
 
-```text
-rest  = (pNew * mNew - pCur * mCur) / (mCur - mNew)     with m = 1 + gearBonus + stigmaBonus
-share = pCur / (pCur + rest)
-```
+The multiplication by `1 + bonus` is the one in the formula of damage against monsters found in the game files (`attr_patk_pve` in the table `base_attrs`). The real combat runs on the server, so it could not be checked.
 
-| New ultimate                   | Result                       |
-| ------------------------------ | ---------------------------- |
-| Better in both power and bonus | Always worth it              |
-| Worse in both                  | Never worth it               |
-| More power, smaller bonus      | Worth it **above** the share |
-| Less power, larger bonus       | Worth it **below** the share |
+The descriptions of the 21 PvE ultimates that deal damage and grant the bonus were reviewed. In these, a part of the hit may not get the bonus:
 
-**This is an estimate.** It assumes that:
+| Ultimate                   | Part     | Reason in the text                                                |
+| -------------------------- | -------- | ----------------------------------------------------------------- |
+| Molten Demon Zone          | 20%      | The bonus comes after the jump                                    |
+| Crimson Claw Quake         | 40%      | The bonus comes after the first strike                            |
+| Void Magic                 | 100%     | The bonus comes once the charged skill is released                |
+| Lionheart Gravitum, Expert | 20%, 18% | The last strike lands when the phalanx, and the bonus, disappears |
+| Infernal Thunder Prison    | 15%      | The last strike lands when the arena ends, after its 5 seconds    |
+| Shadowlight Waltz          | 1/6      | The attack lasts 6 seconds and the bonus 5                        |
+| Cat Stargate, Expert       | 100%     | The bonus is for the companion                                    |
 
-- bonuses are added together, and also apply to the ultimate itself,
-- both bonuses last the same time,
-- every hit lands on a single target.
-
-Critical hits, defense, movement and the extra damage from awakening skills at level 7 or higher are not included.
+The total applies the bonus to the whole hit, and the page also shows the result if that part does not get it.
 
 ## Recommendation
 
-The estimate assumes that the equipped ultimate deals 30% of the damage and that the player has a permanent bonus of +50% against monsters (`src/domain/assumptions.ts`). The page says so. The share gives `rest`, and with it the `total` of every owned ultimate, which is used to rank them.
+The owned ultimate with the most total damage wins, and the equipped one wins a tie.
 
-- Only ultimates measured in the same way as the equipped one are ranked: healing is not compared with damage, nor healing per orb with total healing.
-- Healing ultimates are ranked by healing per cast.
-- Ultimates without power of their own are ranked by their bonus against monsters.
+- Healing ultimates are compared by their healing, and the ones without power of their own by their bonus.
+- Only ultimates measured in the same way are compared: healing is not compared with damage, nor healing per orb with total healing.
 
-The upgrade plan looks for the first level that meets each of three goals:
+The upgrade plan looks for the first level that meets each goal:
 
-| Goal          | Text in the page   | Condition                                                                    | Needs the assumptions |
-| ------------- | ------------------ | ---------------------------------------------------------------------------- | --------------------- |
-| `power`       | Hits harder?       | More power per cast                                                          | No                    |
-| `overall`     | More total damage? | Higher `total`                                                               | Yes                   |
-| `withoutLoss` | Lose nothing?      | Power and bonus against monsters both at least equal, and one of them higher | No                    |
-
-When other levels are tried in the comparison, the damage of the other attacks stays as it is at the real levels of the player (`getOverallGain`).
-
-`power` and `withoutLoss` are exact comparisons of game data. Only `overall` depends on the assumptions.
+| Goal          | Text in the page   | Condition                                                                    |
+| ------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `power`       | Hits harder?       | More power per cast                                                          |
+| `total`       | More total damage? | Higher `total`                                                               |
+| `withoutLoss` | Wins in both?      | Power and bonus against monsters both at least equal, and one of them higher |
 
 ## Experience
 
@@ -79,16 +68,16 @@ When other levels are tried in the comparison, the damage of the other attacks s
 
 They must exist as tests. Berserker, _Molten Demon Zone_ (tier 3) against _Infernal Thunder Prison_ (tier 4):
 
-| Case                                                                        | Expected   |
-| --------------------------------------------------------------------------- | ---------- |
-| Power of Molten at 45, 100,000 attack                                       | 10,710,000 |
-| Infernal surpasses Molten 45 in power (5,000 to 500,000 attack)             | level 5    |
-| Infernal equals the monster bonus of Molten 45                              | level 40   |
-| Infernal surpasses the monster bonus of Molten 45                           | level 45   |
-| Infernal equals the monster bonus of Molten 44                              | level 35   |
-| Break-even share, Molten 44 and Infernal 17, 100,000 attack, gear bonus 0.5 | 45%        |
-| Experience from 17 to 35                                                    | 88,300     |
-| Experience from 44 to 45                                                    | 10,400     |
+| Case                                                            | Expected   |
+| --------------------------------------------------------------- | ---------- |
+| Power of Molten at 45, 100,000 attack                           | 10,710,000 |
+| Infernal surpasses Molten 45 in power (5,000 to 500,000 attack) | level 5    |
+| Infernal equals the monster bonus of Molten 45                  | level 40   |
+| Infernal surpasses the monster bonus of Molten 45               | level 45   |
+| Infernal equals the monster bonus of Molten 44                  | level 35   |
+| Total of Infernal 19 against Molten 45                          | +5.9%      |
+| Experience from 17 to 35                                        | 88,300     |
+| Experience from 44 to 45                                        | 10,400     |
 
 Other cases:
 

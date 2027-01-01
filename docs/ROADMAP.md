@@ -17,7 +17,7 @@ Done when: every formula is tested and there is still no interface.
 ## Phase 2: first usable version (done)
 
 - Profile form: class, attack, level of each ultimate.
-- Recommendation: which ultimate to use now, with its reasons and assumptions.
+- Recommendation: which ultimate to use now, with its reasons.
 - Comparison of two ultimates.
 - Profile saved in the browser.
 
@@ -38,13 +38,3 @@ The build uses relative paths and was tested in a subfolder, which is how Pages 
 ## Later, if useful
 
 - PvP comparison, extra damage from awakening skills, installable offline version.
-
-## Open questions
-
-Check them in the game, because they affect the results:
-
-1. Are monster damage bonuses added together or multiplied?
-2. Does the bonus of an ultimate apply to its own damage?
-3. How long does the bonus of tier 3 and tier 4 last for each class?
-
-Until they are answered, the app shows break-even results as estimates.

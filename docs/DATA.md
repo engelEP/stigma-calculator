@@ -38,8 +38,6 @@ Data is a snapshot: a balance patch makes it outdated. The app must show the dat
 | `recover_percent`                    | `healthRestored`              |                                                                    |
 | `pvp_dmg_inc`                        | `pvpDamageBonus`              |                                                                    |
 | `speed_jiangdi`                      | `enemySlow`                   |                                                                    |
-| `skill_initial_energy`               | `initialEnergy`               |                                                                    |
-| `cost_energy`                        | `energyCost`                  |                                                                    |
 | `baoshang_zengjia`                   | `critDamage`                  | In points: 29 is 29%. The build script turns it into a ratio       |
 
 The mapping of the remaining keys is defined in `scripts/build-data.ts`, the only place that knows the raw names.

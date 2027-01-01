@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Callout } from '../../components/ui/Callout.tsx'
-import { Card } from '../../components/ui/Card.tsx'
+import { CollapsibleCard } from '../../components/ui/CollapsibleCard.tsx'
 import { Select } from '../../components/ui/Select.tsx'
 import type { PlayerProfile } from '../../domain/profile.ts'
 import { getCareerStigmas, getEquipped, getLevel } from '../../domain/profile.ts'
-import { getSwitchCondition } from '../../domain/recommendation.ts'
 import type { GameData, Stigma } from '../../domain/stigma.ts'
 import { areComparable, PowerType, StigmaKind } from '../../domain/stigma.ts'
-import { describeSwitch, getStigmaLabel } from '../../i18n/stigma-texts.ts'
+import { describeResult, getStigmaLabel } from '../../i18n/stigma-texts.ts'
 import { useI18n } from '../../i18n/useI18n.ts'
 import { ComparisonTable } from './ComparisonTable.tsx'
 import { DifferenceSummary } from './DifferenceSummary.tsx'
@@ -40,7 +39,7 @@ export function ComparisonCard({ data, profile }: Props) {
   }))
 
   return (
-    <Card title={texts.title} description={texts.description}>
+    <CollapsibleCard title={texts.title} description={texts.description}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           label={texts.current}
@@ -63,19 +62,20 @@ export function ComparisonCard({ data, profile }: Props) {
       {current === candidate ? (
         <Callout>{texts.sameUltimate}</Callout>
       ) : (
-        <LiveComparison data={data} profile={profile} current={current} candidate={candidate} />
+        <LiveComparison profile={profile} current={current} candidate={candidate} />
       )}
-    </Card>
+    </CollapsibleCard>
   )
 }
 
-interface LiveComparisonProps extends Props {
+interface LiveComparisonProps {
+  profile: PlayerProfile
   current: Stigma
   candidate: Stigma
 }
 
 /** Everything here follows the levels being tried. */
-function LiveComparison({ data, profile, current, candidate }: LiveComparisonProps) {
+function LiveComparison({ profile, current, candidate }: LiveComparisonProps) {
   const i18n = useI18n()
   const { pair, isLinked, isSimulated, setLevel, setLinked, reset } = useSimulatedPair(
     profile,
@@ -83,8 +83,6 @@ function LiveComparison({ data, profile, current, candidate }: LiveComparisonPro
     candidate,
   )
   const comparable = areComparable(current, candidate)
-  // The share of damage describes the real equipped ultimate, not one being tried.
-  const isShareKnown = !isSimulated && current === getEquipped(data, profile)
 
   return (
     <>
@@ -105,17 +103,11 @@ function LiveComparison({ data, profile, current, candidate }: LiveComparisonPro
         onLinkedChange={setLinked}
         onReset={reset}
       />
-      <DifferenceSummary data={data} profile={profile} pair={pair} />
-      <ComparisonTable pair={pair} attack={profile.attack} />
-      {comparable && current.powerType === PowerType.Damage && isShareKnown && (
-        <Callout>
-          {describeSwitch(
-            getSwitchCondition(profile, pair.current, pair.candidate),
-            candidate,
-            i18n,
-          )}
-        </Callout>
+      <DifferenceSummary pair={pair} attack={profile.attack} />
+      {comparable && (
+        <Callout>{describeResult(pair.current, pair.candidate, profile.attack, i18n)}</Callout>
       )}
+      <ComparisonTable pair={pair} attack={profile.attack} />
     </>
   )
 }

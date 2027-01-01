@@ -16,11 +16,6 @@ export function getPower(stigma: Stigma, level: number, attack: number): number 
   return getStat(stigma, stats.ratio, level) * attack + getStat(stigma, stats.flat, level)
 }
 
-export function getPowerPerEnergy(stigma: Stigma, level: number, attack: number): number {
-  const cost = getStat(stigma, 'energyCost', level)
-  return cost === 0 ? 0 : getPower(stigma, level, attack) / cost
-}
-
 /** First level of `candidate` that is stronger than `current` at `currentLevel`. */
 export function findPowerCrossover(
   candidate: Stigma,

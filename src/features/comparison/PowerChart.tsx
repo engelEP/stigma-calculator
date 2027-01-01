@@ -9,7 +9,7 @@ import type { StigmaPair } from './pair.ts'
 
 const INITIAL_WIDTH = 320
 const HEIGHT = 240
-const MARGIN = { left: 44, right: 12, top: 12, bottom: 26 }
+const MARGIN = { left: 56, right: 12, top: 12, bottom: 26 }
 const MARKER_RADIUS = 7
 const GUIDE_OPACITY = 0.5
 const TICK_GAP = 8

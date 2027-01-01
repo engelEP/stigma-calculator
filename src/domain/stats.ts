@@ -60,9 +60,6 @@ export const STAT_UNITS = {
   enemySlow: StatUnit.Ratio,
   manaRestored: StatUnit.Flat,
   maxMana: StatUnit.Flat,
-  initialEnergy: StatUnit.Flat,
-  sharedInitialEnergy: StatUnit.Flat,
-  energyCost: StatUnit.Flat,
 } as const satisfies Record<string, StatUnit>
 
 export type StatId = keyof typeof STAT_UNITS
@@ -75,7 +72,6 @@ export const STAT_IDS: readonly StatId[] = Object.keys(STAT_UNITS).filter(isStat
 
 /** For these, a smaller number is good for the player. */
 export const LOWER_IS_BETTER: ReadonlySet<StatId> = new Set<StatId>([
-  'energyCost',
   'enemyDodgeRecovery',
   'enemyBlockRecovery',
 ])

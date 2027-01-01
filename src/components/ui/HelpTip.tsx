@@ -39,7 +39,7 @@ export function HelpTip({ subject, text }: Props) {
           id={id}
           role="tooltip"
           style={placement.style}
-          className="pointer-events-none fixed z-10 rounded-lg bg-ink p-3 text-left text-sm font-normal whitespace-pre-line text-canvas shadow-lg"
+          className="pointer-events-none fixed z-50 rounded-lg bg-ink p-3 text-left text-sm font-normal whitespace-pre-line text-canvas shadow-lg"
         >
           <span
             aria-hidden

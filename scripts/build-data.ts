@@ -80,9 +80,6 @@ const RAW_STATS: Readonly<Record<string, StatId>> = {
   speed_jiangdi: 'enemySlow',
   recover_mofa: 'manaRestored',
   max_mofa: 'maxMana',
-  skill_initial_energy: 'initialEnergy',
-  enter_energy: 'sharedInitialEnergy',
-  cost_energy: 'energyCost',
 }
 
 /** The game stores these in points: 29 is 29%, unlike the rest, where it would be 0.29. */
@@ -99,6 +96,10 @@ const IGNORED_STATS = new Set([
   ...Object.values(DISPLAYED_DAMAGE),
   ...Object.values(SECONDARY_DAMAGE),
   'buff_coe1',
+  // Every ultimate has the same cooldown, so its energy does not help to choose.
+  'skill_initial_energy',
+  'enter_energy',
+  'cost_energy',
 ])
 
 /** Tier 1 healing is described per orb, and in total from tier 2. */

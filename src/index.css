@@ -27,3 +27,26 @@ body {
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-accent;
 }
+
+/* A light that crosses the text. Without motion, the text keeps its normal color. */
+@utility shine {
+  @media (prefers-reduced-motion: no-preference) {
+    color: transparent;
+    background: linear-gradient(
+        100deg,
+        var(--color-ink) 40%,
+        var(--color-accent) 50%,
+        var(--color-ink) 60%
+      )
+      100% 0 / 300% 100%;
+    background-clip: text;
+    animation: shine 3.5s linear infinite;
+  }
+}
+
+@keyframes shine {
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
